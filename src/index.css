@@ -1,0 +1,99 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Russo+One&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-game: 'Inter', system-ui, sans-serif;
+  --font-display: 'Russo One', 'Inter', sans-serif;
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: #0b1020; overscroll-behavior: none; }
+
+.menu-bg {
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(56, 189, 248, 0.35), transparent 60%),
+    radial-gradient(900px 500px at 0% 110%, rgba(239, 68, 68, 0.28), transparent 60%),
+    linear-gradient(160deg, #0b1020 0%, #111a33 55%, #0b1020 100%);
+}
+
+.rbx-panel {
+  background: rgba(12, 16, 28, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  backdrop-filter: blur(8px);
+}
+.rbx-card {
+  background: linear-gradient(180deg, rgba(22, 28, 46, 0.9), rgba(14, 18, 32, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  padding: 1.5rem;
+  box-shadow: 0 30px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06);
+  backdrop-filter: blur(10px);
+}
+.rbx-btn {
+  background: linear-gradient(180deg, #22d3a6, #10b981);
+  color: #04130d;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-radius: 14px;
+  padding: 0.7rem 1.2rem;
+  border: none;
+  box-shadow: 0 8px 24px rgba(16,185,129,0.3), inset 0 1px 0 rgba(255,255,255,0.4);
+  transition: transform 0.1s, filter 0.15s, box-shadow 0.15s;
+  cursor: pointer;
+}
+.rbx-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
+.rbx-btn:active { transform: translateY(1px) scale(0.98); }
+.rbx-btn-grey { background: rgba(255,255,255,0.08); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.15); }
+.rbx-btn-blue { background: linear-gradient(180deg, #38bdf8, #2563eb); color: #fff; box-shadow: 0 8px 24px rgba(37,99,235,0.35), inset 0 1px 0 rgba(255,255,255,0.35); }
+
+.rbx-stroke { text-shadow: 0 4px 24px rgba(0,0,0,0.6), 0 2px 0 rgba(0,0,0,0.5); }
+.title-logo {
+  font-family: var(--font-display);
+  background: linear-gradient(180deg, #ffffff 0%, #9be7ff 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 24px rgba(56,189,248,0.45));
+  letter-spacing: 0.04em;
+}
+.font-display { font-family: var(--font-display); }
+
+.coin-icon {
+  width: 20px; height: 20px; border-radius: 9999px; display: inline-block;
+  background: radial-gradient(circle at 35% 30%, #fff6b0, #ffcf33 45%, #c98a00 100%);
+  box-shadow: 0 0 10px rgba(255, 207, 51, 0.5), inset 0 0 0 2px rgba(255,255,255,0.25);
+}
+
+.ability-slot {
+  position: relative; overflow: hidden;
+  width: 64px; height: 64px;
+  background: rgba(12, 16, 28, 0.6);
+  border: 1px solid rgba(255,255,255,0.22);
+  border-radius: 16px;
+  color: white;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+}
+.key-badge {
+  position: absolute; top: 3px; left: 5px;
+  font-size: 9px; font-weight: 800; color: #7dd3fc;
+}
+
+.speed-lines {
+  background: repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,0.0) 0deg 3deg, rgba(255,255,255,0.22) 3.4deg 3.8deg, rgba(255,255,255,0.0) 4.2deg 9deg);
+  mask-image: radial-gradient(ellipse at center, transparent 32%, black 78%);
+  -webkit-mask-image: radial-gradient(ellipse at center, transparent 32%, black 78%);
+  animation: spin-lines 0.35s linear infinite;
+}
+@keyframes spin-lines { from { transform: rotate(0deg) scale(1.05); } to { transform: rotate(6deg) scale(1.05); } }
+
+@keyframes flash { from { opacity: 0.55; } to { opacity: 0; } }
+.animate-flash { animation: flash 0.7s ease-out forwards; }
+@keyframes pop { 0% { transform: translateY(6px) scale(0.6); opacity: 0; } 20% { transform: translateY(0) scale(1.15); opacity: 1; } 100% { transform: translateY(26px) scale(1); opacity: 0; } }
+.animate-pop { animation: pop 1.6s ease-out forwards; }
+@keyframes banner { 0% { transform: scale(0.6); opacity: 0; } 15% { transform: scale(1.06); opacity: 1; } 25% { transform: scale(1); } 85% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+.animate-banner { animation: banner 2.2s ease-out forwards; }
+.rbx-card.animate-banner { animation: none; }
+@keyframes slidein { from { transform: translateX(-20px); opacity: 0; } to { transform: none; opacity: 1; } }
+.animate-slidein { animation: slidein 0.25s ease-out; }
