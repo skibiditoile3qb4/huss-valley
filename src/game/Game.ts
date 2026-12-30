@@ -5102,7 +5102,7 @@ export class Game {
   private addSFx(kind: SFx['kind'], x: number, y: number, z: number) {
     if (this.pHp <= 0) return;
     const mat = new THREE.MeshBasicMaterial({ color: kind === 'shell' ? '#ffffff' : '#fde047', transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-    const geo = kind === 'pillar' ? new THREE.CylinderGeometry(1.8, 1.8, 30, 24, 1, true)
+    const geo = kind === 'pillar' ? new THREE.CylinderGeometry(2.1, 2.1, 30, 24, 1, true)
       : kind === 'wave' ? new THREE.TorusGeometry(1, 0.06, 6, 64)
       : new THREE.SphereGeometry(1, 24, 16);
     const mesh = new THREE.Mesh(geo, mat);
@@ -5123,25 +5123,25 @@ export class Game {
       let done = false;
       if (f.kind === 'pillar') {
         // 0.9s warning, then it strikes at EVERY height
-        if (f.t < 1.4) { mat.opacity = 0.08 + 0.3 * (f.t / 1.4); }
+        if (f.t < 0.9) { mat.opacity = 0.08 + 0.22 * (f.t / 0.9); }
         else {
           if (mat.color.getHexString() !== 'ffffff') { mat.color.set('#ffffff'); sfx.slam(); this.shake = Math.max(this.shake, 0.3); }
-          mat.opacity = Math.max(0, 0.9 - (f.t - 1.4) * 2);
-          if (!f.hit && f.t < 1.55 && dist < 1.7 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
-          done = f.t > 1.85;
+          mat.opacity = Math.max(0, 0.9 - (f.t - 0.9) * 2);
+          if (!f.hit && f.t < 1.15 && dist < 2.2 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
+          done = f.t > 1.35;
         }
       } else if (f.kind === 'wave') {
-        const r = 1 + f.t * 7.5;
+        const r = 1 + f.t * 15;
         f.mesh.scale.set(r, r, 3);
-        mat.opacity = Math.max(0, 0.95 - f.t * 0.35);
-        if (!f.hit && Math.abs(dist - r) < 0.45 && p.pos.y < 0.6 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
-        done = f.t > 2.2;
+        mat.opacity = Math.max(0, 0.95 - f.t * 0.5);
+        if (!f.hit && Math.abs(dist - r) < 0.8 && p.pos.y < 1.3 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
+        done = f.t > 1.6;
       } else {
-        const r = 1 + f.t * 9;
+        const r = 1 + f.t * 19;
         f.mesh.scale.setScalar(r);
         mat.opacity = Math.max(0, 0.35 - f.t * 0.25);
         const d3 = Math.hypot(dist, p.pos.y + 0.9 - f.y);
-        if (!f.hit && Math.abs(d3 - r) < 0.5 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
+        if (!f.hit && Math.abs(d3 - r) < 0.9 && p.dashT <= 0) { f.hit = true; this.darkHurt(1, p.pos.x - f.x, p.pos.z - f.z); }
         done = f.t > 1.3;
       }
       // darkHurt can end the fight and clear the list
@@ -5176,7 +5176,7 @@ export class Game {
     const k = this.boss;
     this.godAct = null;
     this.stagT = stagger;
-    this.atkT = this.dkEnraged ? 1 : 1.5;
+    this.atkT = this.dkEnraged ? 0.35 : 0.8;
     if (k) k.bossAtk = stagger > 0 ? 12 : 0;
     if (stagger > 0) this.cb.onEvent({ type: 'feed', text: '💫 He staggers! Dash into him NOW', color: '#4ade80' });
   }
@@ -5205,13 +5205,13 @@ export class Game {
     const k = this.boss, p = this.player, act = this.godAct;
     if (!k || !act) return;
     this.stalk.set(0, 0);
-    const fast = this.dkEnraged ? 1.1 : 1;
+    const fast = this.dkEnraged ? 1.25 : 1;
     act.t += dt * fast;
     const next = () => { act.step++; act.t = 0; act.from.copy(k.pos); };
 
     if (act.kind === 'combo') {
       // windup lengths: quick, quicker, then a held fake-out
-      const waits = [0.65, 0.5, 0.95];
+      const waits = [0.45, 0.26, 0.72];
       if (act.step === 0) {
         k.bossAtk = act.n % 2 ? 9 : 5;
         if (act.t < waits[act.n] - 0.14) this.faceAndTarget(act.to);
@@ -5226,14 +5226,14 @@ export class Game {
         k.pos.y += Math.sin(u * Math.PI) * 0.6;
         if (u >= 1) {
           k.pos.y = Math.max(0, act.from.y + dir.y);
-          this.seraphStrike(act.n === 2 ? 4.4 : 3.5, act.n === 2);
+          this.seraphStrike(act.n === 2 ? 5.2 : 4.2, act.n === 2);
           act.n++;
           next();
           if (act.n >= 3) { act.step = 2; } else act.step = 0;
         }
       } else {
         k.pos.y = Math.max(0, k.pos.y - 18 * dt);
-        if (k.pos.y <= 0) this.endSeraphAct(2.8);
+        if (k.pos.y <= 0) this.endSeraphAct(1.5);
       }
     } else if (act.kind === 'leap') {
       if (act.step === 0) { // crouch
@@ -5253,7 +5253,7 @@ export class Game {
         }
       } else if (act.step === 2) { // hang, then crash down with the pillar
         k.bossAtk = 8;
-        if (act.t >= 1.1) next();
+        if (act.t >= 0.62) next();
       } else {
         k.bossAtk = 11;
         const u = Math.min(1, act.t / 0.28);
@@ -5264,26 +5264,26 @@ export class Game {
           sfx.shock();
           this.shake = Math.max(this.shake, 0.7);
           if (this.dkEnraged && act.n === 0) { act.n = 1; act.step = 0; act.t = 0; act.from.copy(k.pos); }
-          else this.endSeraphAct(3);
+          else this.endSeraphAct(1.7);
         }
       }
     } else if (act.kind === 'flail') {
-      const reach = 9;
+      const reach = 10.5;
       if (act.step === 0) {
         k.bossAtk = 8;
         if (act.t <= dt * fast * 1.5) {
           // lock the sweep plane to the player's height and show it
           act.to.set(k.pos.x, Math.max(1, p.pos.y + 0.9), k.pos.z);
-          this.spawnRing(k.pos.x, act.to.y, k.pos.z, '#f59e0b', reach, 1.2, 0, 0.12);
+          this.spawnRing(k.pos.x, act.to.y, k.pos.z, '#f59e0b', reach, 0.7, 0, 0.12);
           this.dkYaw = Math.atan2(p.pos.x - k.pos.x, p.pos.z - k.pos.z);
         }
         const a = this.dkYaw - 2.2;
         this.placeFlail(new THREE.Vector3(k.pos.x + Math.sin(a) * 3, act.to.y, k.pos.z + Math.cos(a) * 3));
-        if (act.t >= 1.2) { next(); sfx.swat(); }
+        if (act.t >= 0.7) { next(); sfx.swat(); }
       } else {
         k.bossAtk = 2;
-        const turns = this.dkEnraged ? 1.5 : 1;
-        const dur = turns * 1.3;
+        const turns = this.dkEnraged ? 2.5 : 1.5;
+        const dur = turns * 0.62;
         const u = Math.min(1, act.t / dur);
         const spin = u * turns * Math.PI * 2;
         this.dkYaw += dt * fast * 10;
@@ -5292,8 +5292,8 @@ export class Game {
         const tip = new THREE.Vector3(k.pos.x + Math.sin(a) * r, act.to.y, k.pos.z + Math.cos(a) * r);
         this.placeFlail(tip);
         if (Math.random() < dt * 40) this.spawnBurst(tip.x, tip.y, tip.z, '#fde68a', 2, 2, 1, 0.35, 1);
-        if (p.dashT <= 0 && Math.hypot(p.pos.x - tip.x, p.pos.y + 0.9 - tip.y, p.pos.z - tip.z) < 1.4) this.darkHurt(1, p.pos.x - k.pos.x, p.pos.z - k.pos.z);
-        if (u >= 1) this.endSeraphAct(2.6);
+        if (p.dashT <= 0 && Math.hypot(p.pos.x - tip.x, p.pos.y + 0.9 - tip.y, p.pos.z - tip.z) < 1.9) this.darkHurt(1, p.pos.x - k.pos.x, p.pos.z - k.pos.z);
+        if (u >= 1) this.endSeraphAct(1.3);
       }
     } else if (act.kind === 'feathers') {
       k.bossAtk = 8;
@@ -5308,7 +5308,7 @@ export class Game {
         const base = Math.atan2(dx, dz);
         for (let i = -2; i <= 2; i++) {
           const a = base + i * 0.17;
-          this.dkBolt(hx, hy, hz, Math.sin(a) * (flat / l) * 15, (dy / l) * 15, Math.cos(a) * (flat / l) * 15);
+          this.dkBolt(hx, hy, hz, Math.sin(a) * (flat / l) * 22, (dy / l) * 22, Math.cos(a) * (flat / l) * 22);
           (this.dShots[this.dShots.length - 1].mesh.material as THREE.MeshBasicMaterial).color.set('#fff3b0');
         }
         sfx.launch();
@@ -5317,13 +5317,13 @@ export class Game {
       }
     } else if (act.kind === 'judgment') {
       k.bossAtk = 8;
-      const count = this.dkEnraged ? 4 : 3;
-      if (act.t >= (act.n ? 0.95 : 0.4)) {
+      const count = this.dkEnraged ? 7 : 5;
+      if (act.t >= 0.42) {
         act.t = 0;
-        this.addSFx('pillar', p.pos.x, 0, p.pos.z);
+        this.addSFx('pillar', p.pos.x + p.vel.x * (act.n % 2 ? 0.7 : 0), 0, p.pos.z + p.vel.z * (act.n % 2 ? 0.7 : 0));
         act.n++;
         // he keeps coming while the sky falls
-        if (act.n >= count) this.endSeraphAct(2.2);
+        if (act.n >= count) this.startSeraphAct('combo');
       }
     } else {
       k.bossAtk = 8;
@@ -5395,7 +5395,7 @@ export class Game {
     const fast = Math.hypot(p.vel.x, p.vel.z) > 13;
     if (this.godCoreCd > 0 || Math.hypot(dx, dz) > 2.4 || rise < 0 || rise > 6.5 || !(p.dashT > 0 || p.oopT > 0 || fast)) return;
     const open = this.stagT > 0 && !this.godAct;
-    this.godCoreCd = open ? 0.5 : 0.8;
+    this.godCoreCd = 0.8;
     this.pInvuln = Math.max(this.pInvuln, 0.5);
     this.hitStopT = Math.max(this.hitStopT, open ? 0.1 : 0.04);
     this.shake = Math.max(this.shake, open ? 0.45 : 0.2);
@@ -5405,8 +5405,7 @@ export class Game {
     p.onGround = false; p.airDash = true;
     this.spawnBurst(k.pos.x, k.pos.y + 3, k.pos.z, '#fef08a', open ? 26 : 10, 9, 5, 0.6, 8);
     sfx.dunk();
-    if (open) p.dashCd = 0; // dash refunds so you can combo him
-    this.dkDamage(open ? 16 : 6);
+    this.dkDamage(open ? 12 : 6);
   }
 
   private updateDarkHazards(dt: number) {
